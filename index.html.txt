@@ -4,5 +4,822 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Smart Parking System</title>
-<button>park</button>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    :root{
+      --bg1:#0f172a;
+      --bg2:#1e293b;
+      --card:rgba(255,255,255,0.10);
+      --card2:rgba(255,255,255,0.16);
+      --text:#f8fafc;
+      --muted:#cbd5e1;
+      --accent:#22c55e;
+      --accent2:#38bdf8;
+      --danger:#ef4444;
+      --warning:#f59e0b;
+      --shadow:0 18px 50px rgba(0,0,0,.28);
+      --radius:22px;
+    }
+
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+      color:var(--text);
+      background:
+        radial-gradient(circle at top left, rgba(56,189,248,0.28), transparent 28%),
+        radial-gradient(circle at bottom right, rgba(34,197,94,0.22), transparent 28%),
+        linear-gradient(135deg, #111827, #1d4ed8 55%, #7c3aed);
+      min-height:100vh;
+      overflow-x:hidden;
+    }
+
+    .hidden{display:none !important;}
+
+    /* LOGIN / SIGNUP */
+    .auth-wrap{
+      min-height:100vh;
+      display:grid;
+      place-items:center;
+      padding:24px;
+    }
+    .auth-card{
+      width:min(460px, 100%);
+      background:var(--card);
+      border:1px solid rgba(255,255,255,0.14);
+      backdrop-filter: blur(18px);
+      border-radius:28px;
+      box-shadow:var(--shadow);
+      padding:30px;
+    }
+    .brand{
+      display:flex;
+      align-items:center;
+      gap:12px;
+      margin-bottom:18px;
+    }
+    .brand-badge{
+      width:52px;height:52px;
+      display:grid;place-items:center;
+      border-radius:16px;
+      background:linear-gradient(135deg, #22c55e, #06b6d4);
+      font-size:26px;
+      box-shadow:0 10px 30px rgba(34,197,94,0.25);
+    }
+    .brand h1{
+      margin:0;
+      font-size:1.6rem;
+      line-height:1.1;
+    }
+    .subtext{
+      margin:8px 0 22px;
+      color:var(--muted);
+      line-height:1.5;
+    }
+    .field{
+      width:100%;
+      padding:14px 16px;
+      border:none;
+      outline:none;
+      border-radius:16px;
+      margin:10px 0;
+      background:rgba(255,255,255,0.10);
+      color:var(--text);
+      font-size:1rem;
+      border:1px solid rgba(255,255,255,0.10);
+    }
+    .field::placeholder{color:#dbeafeaa}
+    .primary-btn{
+      width:100%;
+      padding:14px 16px;
+      border:none;
+      border-radius:16px;
+      cursor:pointer;
+      font-weight:700;
+      font-size:1rem;
+      color:#052e16;
+      background:linear-gradient(135deg, #86efac, #22c55e);
+      box-shadow:0 14px 30px rgba(34,197,94,.22);
+      transition:.25s transform ease, .25s opacity ease;
+    }
+    .primary-btn:hover{transform:translateY(-1px); opacity:.95}
+    .auth-link{
+      margin-top:16px;
+      text-align:center;
+      color:#fde68a;
+      cursor:pointer;
+      user-select:none;
+      font-weight:600;
+    }
+
+    /* APP SHELL */
+    .app{
+      display:none;
+      min-height:100vh;
+    }
+
+    .topbar{
+      position:sticky;
+      top:0;
+      z-index:1200;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      padding:18px 18px;
+      background:rgba(15,23,42,0.32);
+      backdrop-filter: blur(14px);
+      border-bottom:1px solid rgba(255,255,255,0.10);
+    }
+    .topbar h2{
+      margin:0;
+      font-size:1.55rem;
+      letter-spacing:.3px;
+    }
+
+    .menu-btn{
+      position:fixed;
+      top:18px;
+      left:18px;
+      z-index:2101;
+      width:52px;
+      height:52px;
+      border:none;
+      border-radius:16px;
+      cursor:pointer;
+      color:white;
+      background:rgba(255,255,255,0.12);
+      backdrop-filter: blur(14px);
+      border:1px solid rgba(255,255,255,0.12);
+      box-shadow:var(--shadow);
+      font-size:1.45rem;
+    }
+
+    .sidebar-backdrop{
+      position:fixed;
+      inset:0;
+      background:rgba(2,6,23,0.45);
+      z-index:1500;
+      display:none;
+    }
+    .sidebar-backdrop.show{display:block;}
+
+    .sidebar{
+      position:fixed;
+      top:0;
+      left:-320px;
+      width:300px;
+      height:100vh;
+      z-index:2000;
+      padding:22px 16px;
+      background:rgba(15,23,42,0.96);
+      backdrop-filter: blur(18px);
+      border-right:1px solid rgba(255,255,255,0.08);
+      box-shadow:24px 0 50px rgba(0,0,0,0.35);
+      transition:left .28s ease;
+      display:flex;
+      flex-direction:column;
+      gap:12px;
+    }
+    .sidebar.active{left:0;}
+
+    .side-head{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      padding:8px 8px 14px;
+      margin-bottom:8px;
+      border-bottom:1px solid rgba(255,255,255,0.08);
+    }
+    .side-head strong{
+      font-size:1.05rem;
+      letter-spacing:.3px;
+    }
+    .close-btn{
+      border:none;
+      background:rgba(255,255,255,0.10);
+      color:white;
+      border-radius:12px;
+      padding:10px 12px;
+      cursor:pointer;
+    }
+
+    .side-item{
+      text-align:left;
+      border:none;
+      cursor:pointer;
+      color:var(--text);
+      background:rgba(255,255,255,0.06);
+      padding:14px 14px;
+      border-radius:16px;
+      font-size:1rem;
+      transition:.2s transform ease, .2s background ease;
+    }
+    .side-item:hover{
+      transform:translateX(4px);
+      background:rgba(255,255,255,0.12);
+    }
+
+    /* MAIN CONTENT */
+    .main{
+      width:min(1180px, calc(100% - 28px));
+      margin:22px auto 36px;
+      display:grid;
+      gap:18px;
+    }
+
+    .hero{
+      background:linear-gradient(135deg, rgba(255,255,255,.14), rgba(255,255,255,.07));
+      border:1px solid rgba(255,255,255,.12);
+      backdrop-filter: blur(18px);
+      border-radius:28px;
+      box-shadow:var(--shadow);
+      padding:22px;
+    }
+
+    .hero-top{
+      display:flex;
+      justify-content:space-between;
+      align-items:flex-start;
+      gap:14px;
+      flex-wrap:wrap;
+    }
+
+    .hero h3{
+      margin:0;
+      font-size:1.15rem;
+      color:#e2e8f0;
+    }
+    .hero p{
+      margin:8px 0 0;
+      color:var(--muted);
+    }
+
+    .stats-grid{
+      display:grid;
+      grid-template-columns:repeat(4, minmax(0, 1fr));
+      gap:14px;
+      margin-top:18px;
+    }
+    .stat-card{
+      background:rgba(255,255,255,0.10);
+      border:1px solid rgba(255,255,255,0.10);
+      border-radius:22px;
+      padding:16px;
+      box-shadow:0 12px 30px rgba(0,0,0,0.16);
+    }
+    .stat-label{
+      font-size:.9rem;
+      color:#cbd5e1;
+    }
+    .stat-value{
+      margin-top:6px;
+      font-size:1.5rem;
+      font-weight:800;
+    }
+
+    .panel{
+      background:var(--card);
+      border:1px solid rgba(255,255,255,0.12);
+      backdrop-filter: blur(18px);
+      border-radius:28px;
+      box-shadow:var(--shadow);
+      padding:22px;
+    }
+
+    .section-title{
+      margin:0 0 14px;
+      font-size:1.2rem;
+    }
+
+    /* VEHICLE CARDS */
+    .vehicle-selection{
+      display:grid;
+      grid-template-columns:repeat(3, minmax(0, 1fr));
+      gap:14px;
+    }
+    .vehicle{
+      min-height:96px;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      gap:10px;
+      border:none;
+      border-radius:22px;
+      cursor:pointer;
+      color:white;
+      background:linear-gradient(135deg, rgba(255,255,255,0.15), rgba(255,255,255,0.08));
+      border:1px solid rgba(255,255,255,0.12);
+      font-size:1.05rem;
+      font-weight:700;
+      transition:.22s transform ease, .22s box-shadow ease, .22s background ease;
+      box-shadow:0 10px 28px rgba(0,0,0,0.14);
+    }
+    .vehicle:hover{
+      transform:translateY(-4px);
+      box-shadow:0 16px 34px rgba(0,0,0,0.22);
+    }
+    .vehicle.active{
+      background:linear-gradient(135deg, #22c55e, #06b6d4);
+      color:#06240f;
+    }
+
+    /* PARKING GRID */
+    .parking{
+      display:grid;
+      grid-template-columns:repeat(5, minmax(0, 1fr));
+      gap:14px;
+    }
+    .slot{
+      aspect-ratio:1;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      border-radius:22px;
+      font-weight:900;
+      font-size:1.1rem;
+      border:1px solid rgba(255,255,255,0.10);
+      box-shadow:0 14px 30px rgba(0,0,0,0.20);
+      transition:.2s transform ease, .2s filter ease;
+    }
+    .slot:hover{transform:translateY(-3px) scale(1.01)}
+    .free{
+      background:linear-gradient(145deg, #16a34a, #22c55e);
+      color:#03160a;
+    }
+    .occupied{
+      background:linear-gradient(145deg, #ef4444, #b91c1c);
+      color:white;
+    }
+
+    .actions{
+      display:flex;
+      flex-wrap:wrap;
+      gap:12px;
+      margin-top:16px;
+    }
+    .action-btn{
+      border:none;
+      cursor:pointer;
+      border-radius:16px;
+      padding:13px 18px;
+      font-weight:800;
+      font-size:1rem;
+      color:white;
+      background:rgba(255,255,255,0.16);
+      border:1px solid rgba(255,255,255,0.12);
+      transition:.2s transform ease, .2s opacity ease;
+    }
+    .action-btn:hover{transform:translateY(-2px); opacity:.95}
+    .park-btn{background:linear-gradient(135deg,#22c55e,#16a34a)}
+    .remove-btn{background:linear-gradient(135deg,#ef4444,#b91c1c)}
+    .reset-btn{background:linear-gradient(135deg,#f59e0b,#d97706)}
+    .theme-btn{background:linear-gradient(135deg,#38bdf8,#2563eb)}
+
+    .status-box{
+      margin-top:16px;
+      padding:14px 16px;
+      border-radius:18px;
+      background:rgba(255,255,255,0.10);
+      border:1px solid rgba(255,255,255,0.12);
+      color:#fef08a;
+      font-weight:700;
+      min-height:52px;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      text-align:center;
+    }
+
+    .bottom-grid{
+      display:grid;
+      grid-template-columns:1.1fr .9fr;
+      gap:18px;
+    }
+
+    .chart-card{
+      min-height:360px;
+    }
+
+    .mini-list{
+      margin:0;
+      padding-left:18px;
+      color:#e2e8f0;
+      line-height:1.7;
+    }
+
+    /* MODAL */
+    .modal-backdrop{
+      position:fixed;
+      inset:0;
+      background:rgba(2,6,23,0.64);
+      display:none;
+      z-index:2500;
+      padding:18px;
+    }
+    .modal-backdrop.show{display:grid; place-items:center;}
+    .modal{
+      width:min(640px, 100%);
+      background:#0f172a;
+      border:1px solid rgba(255,255,255,0.10);
+      border-radius:26px;
+      box-shadow:var(--shadow);
+      padding:18px;
+    }
+    .modal-head{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:12px;
+      margin-bottom:12px;
+    }
+    .modal-head h4{margin:0}
+    .modal-close{
+      border:none;
+      cursor:pointer;
+      color:white;
+      background:rgba(255,255,255,0.12);
+      padding:10px 12px;
+      border-radius:12px;
+    }
+    .history-item{
+      padding:10px 12px;
+      border-radius:14px;
+      margin:8px 0;
+      background:rgba(255,255,255,0.07);
+    }
+
+    /* DARK MODE EXTRA */
+    .dark-mode{
+      filter: brightness(.9) saturate(1.1);
+    }
+
+    @media (max-width: 980px){
+      .stats-grid{grid-template-columns:repeat(2, minmax(0, 1fr));}
+      .bottom-grid{grid-template-columns:1fr;}
+      .parking{grid-template-columns:repeat(3, minmax(0, 1fr));}
+    }
+
+    @media (max-width: 700px){
+      .main{width:calc(100% - 18px)}
+      .vehicle-selection{grid-template-columns:1fr}
+      .parking{grid-template-columns:repeat(2, minmax(0, 1fr));}
+      .topbar h2{font-size:1.2rem}
+      .menu-btn{width:46px;height:46px}
+    }
+  </style>
+</head>
+<body>
+
+  <!-- AUTH -->
+  <div id="authPage" class="auth-wrap">
+    <div class="auth-card">
+      <div class="brand">
+        <div class="brand-badge">🚗</div>
+        <div>
+          <h1 id="authTitle">Login</h1>
+          <div style="color:var(--muted);margin-top:4px;">Smart Parking System</div>
+        </div>
+      </div>
+
+      <p class="subtext">
+        Create an account, log in, and manage parking slots with a modern dashboard.
+      </p>
+
+      <input id="username" class="field" type="text" placeholder="Username" />
+      <input id="password" class="field" type="password" placeholder="Password" />
+
+      <button class="primary-btn" onclick="handleAuth()">Login</button>
+      <div class="auth-link" onclick="toggleAuth()">
+        Don't have an account? Sign Up
+      </div>
+    </div>
+  </div>
+
+  <!-- APP -->
+  <div id="mainApp" class="app">
+    <button class="menu-btn" onclick="toggleSidebar()">☰</button>
+    <div id="sidebarBackdrop" class="sidebar-backdrop" onclick="closeSidebar()"></div>
+
+    <aside id="sidebar" class="sidebar" aria-label="Sidebar">
+      <div class="side-head">
+        <strong>Menu</strong>
+        <button class="close-btn" onclick="closeSidebar()">✕</button>
+      </div>
+      <button class="side-item" onclick="showStats()">📊 View Stats</button>
+      <button class="side-item" onclick="openHistory()">🕒 Parking History</button>
+      <button class="side-item" onclick="resetParking()">🔄 Reset System</button>
+      <button class="side-item" onclick="toggleTheme()">🌙 Toggle Theme</button>
+      <button class="side-item" onclick="logout()">🚪 Logout</button>
+    </aside>
+
+    <header class="topbar">
+      <h2>Smart Parking System</h2>
+    </header>
+
+    <main class="main">
+      <section class="hero">
+        <div class="hero-top">
+          <div>
+            <h3>Dashboard Overview</h3>
+            <p>Use the side menu for stats, history, theme, and logout. The parking slots update in real time.</p>
+          </div>
+        </div>
+
+        <div class="stats-grid">
+          <div class="stat-card">
+            <div class="stat-label">Total Slots</div>
+            <div class="stat-value">5</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Available</div>
+            <div class="stat-value" id="availableCount">5</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Occupied</div>
+            <div class="stat-value" id="occupiedCount">0</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Selected Vehicle</div>
+            <div class="stat-value" id="selectedVehicleLabel">Car</div>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel">
+        <h3 class="section-title">Select Vehicle Type</h3>
+        <div class="vehicle-selection">
+          <button class="vehicle active" onclick="selectVehicle('Car', this)">🚗 Car</button>
+          <button class="vehicle" onclick="selectVehicle('Bike', this)">🏍️ Bike</button>
+          <button class="vehicle" onclick="selectVehicle('Truck', this)">🚚 Truck</button>
+        </div>
+      </section>
+
+      <section class="panel">
+        <h3 class="section-title">Parking Slots</h3>
+        <div id="parking" class="parking"></div>
+
+        <div class="actions">
+          <button class="action-btn park-btn" onclick="parkVehicle()">Park Vehicle</button>
+          <button class="action-btn remove-btn" onclick="removeVehicle()">Remove Vehicle</button>
+          <button class="action-btn reset-btn" onclick="resetParking()">Reset</button>
+          <button class="action-btn theme-btn" onclick="toggleTheme()">Theme</button>
+        </div>
+
+        <div id="status" class="status-box">Ready</div>
+      </section>
+
+      <section class="bottom-grid">
+        <section class="panel chart-card">
+          <h3 class="section-title">Parking Statistics</h3>
+          <canvas id="chart" height="220"></canvas>
+        </section>
+
+        <section class="panel">
+          <h3 class="section-title">Quick Notes</h3>
+          <ul class="mini-list">
+            <li>Vehicle type changes the parking message.</li>
+            <li>Parking fee is calculated on remove.</li>
+            <li>History is stored during this session.</li>
+            <li>Data is saved in browser storage.</li>
+            <li>Sidebar is movable and now closes correctly.</li>
+          </ul>
+        </section>
+      </section>
+    </main>
+  </div>
+
+  <!-- HISTORY MODAL -->
+  <div id="modalBackdrop" class="modal-backdrop" onclick="closeHistoryModal(event)">
+    <div class="modal" onclick="event.stopPropagation()">
+      <div class="modal-head">
+        <h4>Parking History</h4>
+        <button class="modal-close" onclick="closeHistoryModal()">✕</button>
+      </div>
+      <div id="historyList"></div>
+    </div>
+  </div>
+
+<script>
+  let isLogin = true;
+  let slots = [0, 0, 0, 0, 0];
+  let selectedVehicle = "Car";
+  let history = [];
+  let startTime = {};
+  let chartInstance = null;
+
+  function toggleAuth() {
+    isLogin = !isLogin;
+    document.getElementById("authTitle").innerText = isLogin ? "Login" : "Sign Up";
+    document.querySelector("#authPage .primary-btn").innerText = isLogin ? "Login" : "Sign Up";
+    document.querySelector("#authPage .auth-link").innerText = isLogin
+      ? "Don't have an account? Sign Up"
+      : "Already have an account? Login";
+  }
+
+  function handleAuth() {
+    const user = document.getElementById("username").value.trim();
+    const pass = document.getElementById("password").value.trim();
+    const users = JSON.parse(localStorage.getItem("users") || "{}");
+
+    if (!user || !pass) {
+      alert("Please enter username and password.");
+      return;
+    }
+
+    if (isLogin) {
+      if (users[user] && users[user] === pass) {
+        document.getElementById("authPage").classList.add("hidden");
+        document.getElementById("mainApp").style.display = "block";
+        loadData();
+        displaySlots();
+        updateStats();
+        renderChart();
+      } else {
+        alert("Invalid login");
+      }
+    } else {
+      if (users[user]) {
+        alert("User already exists");
+        return;
+      }
+      users[user] = pass;
+      localStorage.setItem("users", JSON.stringify(users));
+      alert("Signup successful. Please login.");
+      toggleAuth();
+    }
+  }
+
+  function logout() {
+    closeSidebar();
+    document.getElementById("mainApp").style.display = "none";
+    document.getElementById("authPage").classList.remove("hidden");
+  }
+
+  function toggleSidebar() {
+    document.getElementById("sidebar").classList.toggle("active");
+    document.getElementById("sidebarBackdrop").classList.toggle("show");
+  }
+
+  function closeSidebar() {
+    document.getElementById("sidebar").classList.remove("active");
+    document.getElementById("sidebarBackdrop").classList.remove("show");
+  }
+
+  function selectVehicle(type, element) {
+    selectedVehicle = type;
+    document.getElementById("selectedVehicleLabel").innerText = type;
+    document.querySelectorAll(".vehicle").forEach(v => v.classList.remove("active"));
+    element.classList.add("active");
+  }
+
+  function displaySlots() {
+    let output = "";
+    for (let i = 0; i < slots.length; i++) {
+      output += `<div class="slot ${slots[i] === 0 ? "free" : "occupied"}">S${i + 1}</div>`;
+    }
+    document.getElementById("parking").innerHTML = output;
+  }
+
+  function updateStats() {
+    const occupied = slots.filter(x => x === 1).length;
+    const available = slots.length - occupied;
+    document.getElementById("availableCount").innerText = available;
+    document.getElementById("occupiedCount").innerText = occupied;
+  }
+
+  function saveData() {
+    localStorage.setItem("parkingSlots", JSON.stringify(slots));
+    localStorage.setItem("parkingHistory", JSON.stringify(history));
+    localStorage.setItem("parkingStartTime", JSON.stringify(startTime));
+  }
+
+  function loadData() {
+    const savedSlots = localStorage.getItem("parkingSlots");
+    const savedHistory = localStorage.getItem("parkingHistory");
+    const savedStart = localStorage.getItem("parkingStartTime");
+
+    if (savedSlots) slots = JSON.parse(savedSlots);
+    if (savedHistory) history = JSON.parse(savedHistory);
+    if (savedStart) startTime = JSON.parse(savedStart);
+  }
+
+  function parkVehicle() {
+    const index = slots.indexOf(0);
+    if (index === -1) {
+      document.getElementById("status").innerText = "❌ Parking Full";
+      return;
+    }
+
+    slots[index] = 1;
+    startTime[index] = new Date().toISOString();
+    const msg = `${selectedVehicle} parked in Slot ${index + 1}`;
+    history.unshift(`[${new Date().toLocaleTimeString()}] ${msg}`);
+    document.getElementById("status").innerText = msg;
+
+    saveData();
+    displaySlots();
+    updateStats();
+    renderChart();
+  }
+
+  function removeVehicle() {
+    const index = slots.indexOf(1);
+    if (index === -1) {
+      document.getElementById("status").innerText = "❌ No vehicles to remove";
+      return;
+    }
+
+    const started = startTime[index] ? new Date(startTime[index]) : new Date();
+    const mins = Math.max(1, Math.floor((new Date() - started) / 60000));
+    const fee = mins * 2;
+
+    slots[index] = 0;
+    delete startTime[index];
+
+    const msg = `Vehicle removed from Slot ${index + 1}. Fee: ₹${fee}`;
+    history.unshift(`[${new Date().toLocaleTimeString()}] ${msg}`);
+    document.getElementById("status").innerText = msg;
+    alert(msg);
+
+    saveData();
+    displaySlots();
+    updateStats();
+    renderChart();
+  }
+
+  function resetParking() {
+    slots = [0, 0, 0, 0, 0];
+    startTime = {};
+    history.unshift(`[${new Date().toLocaleTimeString()}] Parking system reset`);
+    document.getElementById("status").innerText = "Parking Reset Done";
+    saveData();
+    displaySlots();
+    updateStats();
+    renderChart();
+  }
+
+  function toggleTheme() {
+    document.body.classList.toggle("dark-mode");
+  }
+
+  function showStats() {
+    const occupied = slots.filter(x => x === 1).length;
+    const free = slots.length - occupied;
+    document.getElementById("status").innerText = `Occupied: ${occupied} | Free: ${free}`;
+    renderChart();
+  }
+
+  function renderChart() {
+    const occupied = slots.filter(x => x === 1).length;
+    const free = slots.length - occupied;
+
+    const ctx = document.getElementById("chart");
+
+    if (chartInstance) {
+      chartInstance.destroy();
+    }
+
+    chartInstance = new Chart(ctx, {
+      type: "doughnut",
+      data: {
+        labels: ["Occupied", "Free"],
+        datasets: [{
+          data: [occupied, free],
+          backgroundColor: ["#ef4444", "#22c55e"],
+          borderWidth: 0
+        }]
+      },
+      options: {
+        plugins: {
+          legend: {
+            labels: { color: "#e2e8f0" }
+          }
+        }
+      }
+    });
+  }
+
+  function openHistory() {
+    const list = document.getElementById("historyList");
+    if (history.length === 0) {
+      list.innerHTML = `<div class="history-item">No history available</div>`;
+    } else {
+      list.innerHTML = history.map(item => `<div class="history-item">${item}</div>`).join("");
+    }
+    document.getElementById("modalBackdrop").classList.add("show");
+  }
+
+  function closeHistoryModal(event) {
+    if (!event || event.target.id === "modalBackdrop") {
+      document.getElementById("modalBackdrop").classList.remove("show");
+    }
+  }
+
+  // Initial render
+  loadData();
+  displaySlots();
+  updateStats();
+  renderChart();
+</script>
+</body>
 </html>
