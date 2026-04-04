@@ -3,7 +3,10 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Smart Parking System</title>
+  <title>Smart Parking System</title> 
+<p>New update after PR</p>
+
+
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <style>
     :root{
